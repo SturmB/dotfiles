@@ -1,7 +1,8 @@
 [Unit]
 Description=Repair Zoom XWayland sharing toolbar input
 PartOf=hyprland-session.target graphical-session.target
-After=graphical-session.target
+# session-start.sh imports the display environment before starting this target.
+# After=graphical-session.target would cycle with hyprland-session.target.
 
 [Service]
 Type=simple
