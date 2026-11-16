@@ -5,6 +5,9 @@ install-packages.sh
 windows-terminal
 README.md
 tests
+# Never mirror interpreter caches: __pycache__ appears next to scripts at runtime.
+**/__pycache__
+**/*.pyc
 
 {{ if or (eq .profile "stream") (eq .chezmoi.osRelease.id "omarchy") }}
 # Preserve distro login/PATH and Bash fallback configuration.

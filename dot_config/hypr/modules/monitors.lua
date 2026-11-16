@@ -3,8 +3,18 @@
 ------------------
 
 -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
-hl.monitor({ output = "DP-1", mode = "preferred", position = "0x0",        scale = 1.07 }) -- MSI (left, primary)
-hl.monitor({ output = "DP-2", mode = "preferred", position = "auto-right", scale = 1.67 }) -- Dell (right)
+hl.monitor({ -- MSI (left, primary)
+    output = "DP-1",
+    mode = "preferred",
+    position = "0x0",
+    scale = 1.07
+})
+hl.monitor({ -- Dell (right)
+    output = "DP-2",
+    mode = "preferred",
+    position = "auto-right",
+    scale = 1.67
+})
 
 hl.config({
     xwayland = {

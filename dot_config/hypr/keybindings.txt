@@ -33,6 +33,7 @@ SUPER + Shift + Return | Browser (Zen)
 SUPER + Shift + F | File manager (Dolphin)
 SUPER + Shift + O | Obsidian
 SUPER + Shift + D | LazyDocker
+SUPER + Y | Yubico Authenticator (toggle window)
 SUPER + Ctrl + A | Audio controls (pavucontrol)
 SUPER + Ctrl + B | Bluetooth (bluetui)
 SUPER + Ctrl + W | Wifi (nmtui)
