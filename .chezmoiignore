@@ -48,6 +48,8 @@ install-php-apt.sh
 {{ if not $hyprland }}
 .config/hypr
 .config/waybar
+.config/autostart/com.yubico.yubioath.desktop
+.local/share/applications/com.yubico.yubioath.desktop
 .config/wofi
 .config/swaync
 .config/wlogout

@@ -28,6 +28,9 @@ with tempfile.TemporaryDirectory() as tmp:
             return run('execute-template', '--file', str(src / name))
         managed = set(run('managed').splitlines())
         assert run('execute-template', '{{ .chezmoi.osRelease.id }}') == distro
+        for target in ('.config/autostart/com.yubico.yubioath.desktop',
+                       '.local/share/applications/com.yubico.yubioath.desktop'):
+            assert (target in managed) == ('.config/hypr/scripts/yubico-authenticator.sh' in managed), (profile, distro, target)
         if profile == 'stream':
             for name in ['.bashrc', '.profile', '.gitconfig-work', '.config/php', '.config/hypr', '.config/waybar', '.config/atlassian', '.config/espanso/match/IEL.yml', '.local/bin/edit-clipboard-image', '.local/bin/hyprlock-logged', '.claude/skills/lerd', '.claude/commands/prs-to-review.md']:
                 assert name not in managed, name

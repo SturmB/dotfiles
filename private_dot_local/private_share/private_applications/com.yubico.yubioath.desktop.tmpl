@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Yubico Authenticator
+TryExec=/opt/yubico-authenticator/authenticator
+Exec="{{ .chezmoi.homeDir }}/.config/hypr/scripts/yubico-authenticator.sh" --show
+Icon=/usr/share/pixmaps/com.yubico.yubioath.png
+Terminal=false
+Categories=Utility;
+Keywords=Yubico;Authenticator;YubiKey;
+StartupWMClass=com.yubico.yubioath

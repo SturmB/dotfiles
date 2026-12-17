@@ -42,12 +42,7 @@ hl.on("hyprland.start", function()
     -- xdg-desktop-autostart.target inactive. Use its official helper so the app's
     -- tray.autostart preference remains authoritative, after Waybar owns the watcher.
     hl.exec_cmd("bash -c 'until busctl --user status org.kde.StatusNotifierWatcher &>/dev/null; do sleep 0.1; done; exec polychromatic-helper --autostart'")
-    -- Yubico Authenticator (Flutter) exports its StatusNotifierItem once at startup
-    -- and never retries, so it has the same watcher race as the apps above: at
-    -- logout/login it launches alongside Waybar and the tray icon silently never
-    -- appears (the item stays on the bus but is absent from
-    -- RegisteredStatusNotifierItems). Wait for Waybar's watcher first.
-    hl.exec_cmd("bash -c 'until busctl --user status org.kde.StatusNotifierWatcher &>/dev/null; do sleep 0.1; done; exec /opt/yubico-authenticator/authenticator --hidden'")
+
     hl.exec_cmd("dropbox")
     hl.exec_cmd("easyeffects --gapplication-service")
     -- Espanso is owned by Hyprland so it exits with this graphical session. Do not

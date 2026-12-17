@@ -1,0 +1,5 @@
+[Desktop Entry]
+Type=Application
+Name=Yubico Authenticator
+Exec=/opt/yubico-authenticator/authenticator --hidden
+Hidden=true
