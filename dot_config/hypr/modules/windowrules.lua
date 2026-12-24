@@ -35,22 +35,6 @@ hl.layer_rule({
   ignore_alpha = 0,
 })
 
--- Espanso restarts after USB-switch keyboard reconnects. Its short-lived
--- modifier-state helper must receive focus to finish startup, but must not tile:
--- tiling it resizes normal windows and can dismiss a game's fullscreen state.
--- Do not add no_focus/no_initial_focus: that can stall modifier synchronization.
-hl.window_rule({
-    name  = "espanso-sync-helper",
-    match = { class = "^Espanso\\.SyncTool$" },
-    float = true,
-    opacity = "0 override 0 override 0 override",
-    no_anim = true,
-    decorate = false,
-    border_size = 0,
-    no_shadow = true,
-    no_blur = true,
-})
-
 -- Zoom annotation toolbar is an overlay, not a tiled meeting window.
 hl.window_rule({
     name  = "zoom-annotation-toolbar",

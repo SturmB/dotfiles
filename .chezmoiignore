@@ -1,6 +1,8 @@
 {{ if eq .chezmoi.hostname "titan" }}
 # Existing installation: never run package bootstrap during reconciliation.
 install-packages.sh
+# Titan uses Vicinae Snippets; do not recreate Espanso configuration.
+.config/espanso
 {{ end }}
 windows-terminal
 README.md

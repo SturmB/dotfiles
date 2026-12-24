@@ -39,8 +39,9 @@ shell. Launch `zsh` explicitly after review to try the shared shell configuratio
 Defaults preserve Omarchy's `.bashrc`, `.profile`, Ghostty configuration (including
 its theme/includes), `.config/mise`, btop, and tmux (`.tmux.conf` and
 `.config/tmux`). Micro and PHP configuration are also excluded on Omarchy.
-Espanso remains managed, including the shared expansions and Titan's custom
-`vaniam.yml` expansion (personal/stream profiles only).
+Espanso remains managed on Omarchy, including shared expansions and
+`vaniam.yml` (personal/stream profiles only). Titan uses Vicinae Snippets
+and excludes `.config/espanso`.
 The CachyOS Hyprland/Waybar and clipboard-image targets stay disabled;
 Omarchy's desktop is not replaced.
 Personal credentials remain OpenRouter, and generic personal/development

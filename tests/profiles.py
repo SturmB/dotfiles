@@ -46,9 +46,17 @@ with tempfile.TemporaryDirectory() as tmp:
         for name in ['.config/btop', '.tmux.conf', '.config/micro']:
             assert (name in managed) == (distro != 'omarchy'), (distro, profile, name)
         assert ('.config/php/conf.d/99-custom.ini' in managed) == (data['work'] and distro != 'omarchy')
-        for name in ['.config/espanso/config/default.yml', '.config/espanso/match/base.yml', '.config/espanso/match/personal.yml']:
-            assert name in managed, (distro, profile, name)
-        assert ('.config/espanso/match/vaniam.yml' in managed) == data['personal'], (distro, profile)
+        # Only Titan switched to Vicinae. Keep shared expansions on other hosts.
+        for host in ('titan', 'another-host'):
+            opts = json.dumps({'chezmoi': {'hostname': host, 'osRelease': {'id': distro}}})
+            targets = set(run('--override-data', opts, 'managed').splitlines())
+            if host == 'titan':
+                assert not any(t == '.config/espanso' or t.startswith('.config/espanso/') for t in targets)
+            else:
+                for name in ['.config/espanso/config/default.yml', '.config/espanso/match/base.yml', '.config/espanso/match/personal.yml']:
+                    assert name in targets, (distro, profile, name)
+                assert ('.config/espanso/match/vaniam.yml' in targets) == data['personal'], (distro, profile)
+            assert '.config/hypr/scripts/espanso-hotplug-watchdog.sh' not in targets
         if profile == 'work':
             assert '.config/hypr' not in managed
         if profile == 'server':
