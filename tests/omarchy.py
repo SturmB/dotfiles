@@ -8,6 +8,7 @@ import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+EXPECTED_EXPORTS = json.loads((ROOT / 'tests/credential_exports.json').read_text())
 
 
 class OmarchyTests(unittest.TestCase):
@@ -63,9 +64,7 @@ class OmarchyTests(unittest.TestCase):
                 self.assertIn('provisioning disabled', result.stdout)
                 self.assertNotIn('mise install node', installer)
                 names = set(re.findall(r'^export (\w+)=', self.render('private_dot_secrets.tmpl'), re.M))
-                expected = {'personal': {'OPENROUTER_API_KEY', 'JIRA_API_TOKEN'},
-                            'stream': {'OPENROUTER_API_KEY'}, 'work': {'JIRA_API_TOKEN'}, 'server': set()}
-                self.assertEqual(names, expected[profile])
+                self.assertEqual(names, set(EXPECTED_EXPORTS[profile]))
         self.configure(miseGlobalTools=True)
         self.assertIn('.config/mise/config.toml', self.run_chezmoi('managed').splitlines())
         self.assertIn('mise install node', self.render('run_onchange_after_install-mise-tools.sh.tmpl'))

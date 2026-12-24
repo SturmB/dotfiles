@@ -19,9 +19,9 @@ Choose `stream` for Aurora. `init` does not clone over an existing Git source di
 
 ## Profiles
 
-- `personal`: personal and development tooling, OpenRouter and Jira; no former-employer credentials.
+- `personal`: personal and development tooling, OpenRouter, OpenAI, and Jira; no former-employer credentials.
 - `work`: generic development tooling and the Jira API token; no personal API credentials.
-- `stream`: shared zsh/CLI and Claude configuration, Node/mise, personal Git/SSH, OpenRouter only. Preserve existing `.profile` and `.bashrc`; exclude work identity/snippets/agent workflows, PHP configuration, and (by default) Hyprland and clipboard-image helpers.
+- `stream`: shared zsh/CLI and Claude configuration, Node/mise, personal Git/SSH, OpenRouter and OpenAI, but no Jira token. Preserve existing `.profile` and `.bashrc`; exclude work identity/snippets/agent workflows, PHP configuration, and (by default) Hyprland and clipboard-image helpers.
 - `server`: no API credentials or employer SSH key. Retains the existing server shell behavior; this is not an exhaustive minimal-server profile audit.
 
 `hyprland` and `clipboardImage` in local chezmoi `[data]` are explicit optional capabilities. Defaults preserve CachyOS personal workstation behavior and disable them elsewhere. Existing configs without those keys get the same defaults; no config regeneration is required just to obtain the exclusions.
@@ -44,7 +44,7 @@ Espanso remains managed on Omarchy, including shared expansions and
 and excludes `.config/espanso`.
 The CachyOS Hyprland/Waybar and clipboard-image targets stay disabled;
 Omarchy's desktop is not replaced.
-Personal credentials remain OpenRouter, and generic personal/development
+Credential selection follows the profile rules above. Generic personal/development
 tooling remains managed. These exclusions are not a blanket protection for every
 existing file: review the remaining diff, especially shared application settings.
 

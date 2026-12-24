@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+EXPECTED_EXPORTS = json.loads((ROOT / 'tests/credential_exports.json').read_text())
 with tempfile.TemporaryDirectory() as tmp:
     tmp = pathlib.Path(tmp)
     src = tmp / 'source'
@@ -110,8 +111,8 @@ with tempfile.TemporaryDirectory() as tmp:
             assert '/etc/xdg/xdg-plasma' in probe.stdout.split(':')
         rendered = render('private_dot_secrets.tmpl')
         names = set(re.findall(r'^export (\w+)=', rendered, re.M))
-        expected = {'stream': {'OPENROUTER_API_KEY'}, 'work': {'JIRA_API_TOKEN'}, 'personal': {'OPENROUTER_API_KEY', 'JIRA_API_TOKEN'}, 'server': set()}[profile]
-        assert names == expected, (profile, names)
+        expected = set(EXPECTED_EXPORTS[profile])
+        assert names == expected, (profile, distro, 'missing', expected - names, 'unexpected', names - expected)
         for name in ['run_once_before_install-packages.sh.tmpl', 'run_onchange_after_install-php-apt.sh.tmpl', 'run_onchange_after_install-mise-tools.sh.tmpl']:
             subprocess.run(['bash', '-n'], input=render(name), text=True, check=True)
         assert ('php8.5-cli' in render('run_onchange_after_install-php-apt.sh.tmpl')) == (profile == 'work' and distro == 'ubuntu')
