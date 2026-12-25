@@ -48,7 +48,7 @@ hl.on("hyprland.start", function()
     -- Toolbox registers its tray item only at process startup; wait until Waybar
     -- owns the watcher. Keep the mixed-monitor XWayland scale override local to
     -- Toolbox so IDEs launched from it do not inherit a global JVM option.
-    hl.exec_cmd("bash -c 'until busctl --user status org.kde.StatusNotifierWatcher &>/dev/null; do sleep 0.1; done; exec /usr/bin/jetbrains-toolbox --jvm-args=/home/kerban/.config/JetBrains/Toolbox/toolbox.vmoptions --minimize'")
+    hl.exec_cmd("bash -c 'until busctl --user status org.kde.StatusNotifierWatcher &>/dev/null; do sleep 0.1; done; exec /home/kerban/.local/opt/jetbrains-toolbox/bin/jetbrains-toolbox --jvm-args=/home/kerban/.config/JetBrains/Toolbox/toolbox.vmoptions --minimize'")
     hl.exec_cmd("steam -silent")
     -- Vesktop — wait for the StatusNotifierWatcher before launching. Vesktop's
     -- package launcher follows the Electron major version shipped by vesktop-bin;

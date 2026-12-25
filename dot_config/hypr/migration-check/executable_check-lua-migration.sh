@@ -168,7 +168,10 @@ else bad "legacy hyprctl calls still present (these fail silently):"; echo "$hit
 echo "== 9. non-retrying tray apps wait for Waybar's watcher"
 # These five apps register their tray item only once. Three are launched directly
 # from Lua; PIA and StreamController wait inside their dedicated wrappers.
-LUA="$HOME/.config/hypr/hyprland.lua"
+LUA="$HOME/.config/hypr/modules/autostart.lua"
+if ! command grep -Fq 'require("modules.autostart")' "$HOME/.config/hypr/hyprland.lua"; then
+    bad "Hyprland does not load the autostart module"
+fi
 RESTART="$HOME/.config/hypr/scripts/restart-tray-apps.sh"
 if command grep -F 'arch-update --tray' "$LUA" | command grep -q 'StatusNotifierWatcher'; then
     ok "Cachy-Update launch is watcher-aware"
@@ -176,7 +179,11 @@ else bad "Cachy-Update can race Waybar at login"; fi
 if command grep -F 'polychromatic-helper --autostart' "$LUA" | command grep -q 'StatusNotifierWatcher'; then
     ok "Polychromatic launch is watcher-aware"
 else bad "Polychromatic can race Waybar at login"; fi
-TOOLBOX_CMD="/usr/bin/jetbrains-toolbox --jvm-args=$HOME/.config/JetBrains/Toolbox/toolbox.vmoptions --minimize"
+TOOLBOX_BIN="$HOME/.local/opt/jetbrains-toolbox/bin/jetbrains-toolbox"
+TOOLBOX_CMD="$TOOLBOX_BIN --jvm-args=$HOME/.config/JetBrains/Toolbox/toolbox.vmoptions --minimize"
+if [[ -x "$TOOLBOX_BIN" && -w "${TOOLBOX_BIN%/*}" && -w "${TOOLBOX_BIN%/*}/.." ]]; then
+    ok "Toolbox executable and user-writable update directories present"
+else bad "Toolbox installation missing or update directories not writable"; fi
 if command grep -F "$TOOLBOX_CMD" "$LUA" | command grep -q 'StatusNotifierWatcher'; then
     ok "JetBrains Toolbox launch is watcher-aware and uses process-local JVM options"
 else bad "JetBrains Toolbox login launch is stale or can race Waybar"; fi
@@ -197,9 +204,11 @@ if command grep -Fq "/usr/bin/polychromatic-tray-applet" "$RESTART" && command g
     ok "tray recovery restarts Polychromatic"
 else bad "tray recovery omits Polychromatic"; fi
 if command grep -Fq "$TOOLBOX_CMD" "$RESTART" \
+        && command grep -Fq "[jetbrains-toolbox]='$TOOLBOX_BIN'" "$RESTART" \
+        && ! command grep -Fq '/usr/bin/jetbrains-toolbox' "$RESTART" \
         && ! command grep -Fq "$HOME/.local/share/JetBrains/Toolbox/bin/jetbrains-toolbox" "$RESTART" \
         && ! command grep -Fq 'GDK_SCALE=1' "$RESTART"; then
-    ok "tray recovery uses the packaged Toolbox launcher and process-local JVM options"
+    ok "tray recovery matches and launches user-owned Toolbox with process-local JVM options"
 else bad "tray recovery still uses an obsolete Toolbox launcher or scaling override"; fi
 
 echo "== 10. no config errors in the current session log"

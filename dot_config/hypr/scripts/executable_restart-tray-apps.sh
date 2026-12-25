@@ -10,7 +10,7 @@ set -u
 # its pattern can match the cleanup shell's own command line and kill the script.
 declare -A WANT=(
     [arch-update-tray]='/usr/lib/arch-update/arch-update-tray'
-    [jetbrains-toolbox]='/usr/bin/jetbrains-toolbox'
+    [jetbrains-toolbox]='/home/kerban/.local/opt/jetbrains-toolbox/bin/jetbrains-toolbox'
     [pia-client]='/opt/piavpn/bin/pia-client'
     [polychromatic-tray-applet]='/usr/bin/polychromatic-tray-applet'
 )
@@ -24,7 +24,12 @@ for key in "${!WANT[@]}"; do
             mapfile -t pids < <(pgrep -fx "${WANT[$key]}" 2>/dev/null || true)
             ;;
         jetbrains-toolbox)
-            mapfile -t pids < <(pgrep -f "^${WANT[$key]}([[:space:]]|$)" 2>/dev/null || true)
+            # Match the actual binary, including starts through the shell symlink.
+            for candidate in /proc/[0-9]*/exe; do
+                [[ "$candidate" -ef "${WANT[$key]}" ]] || continue
+                pid=${candidate%/exe}
+                pids+=("${pid##*/}")
+            done
             ;;
         pia-client)
             mapfile -t pids < <(pgrep -fx "${WANT[$key]}" 2>/dev/null || true)
@@ -80,7 +85,7 @@ fi
 
 setsid arch-update --tray >/dev/null 2>&1 < /dev/null & disown
 setsid polychromatic-helper --autostart >/dev/null 2>&1 < /dev/null & disown
-setsid /usr/bin/jetbrains-toolbox --jvm-args=/home/kerban/.config/JetBrains/Toolbox/toolbox.vmoptions --minimize >/dev/null 2>&1 < /dev/null & disown
+setsid /home/kerban/.local/opt/jetbrains-toolbox/bin/jetbrains-toolbox --jvm-args=/home/kerban/.config/JetBrains/Toolbox/toolbox.vmoptions --minimize >/dev/null 2>&1 < /dev/null & disown
 setsid /home/kerban/.config/hypr/scripts/pia-launch.sh >/dev/null 2>&1 < /dev/null & disown
 
 # StreamController is managed by its systemd unit. The unit's ExecStartPre uses
