@@ -11,6 +11,7 @@ alias ll='ls -la'
 
 {{ if not .server }}
 # ── Dev (Laravel/PHP — local) — workstations only ────────────────
+alias pa='php artisan'
 alias sail='[ -f sail ] && bash sail || bash vendor/bin/sail'
 alias pest='php artisan test --compact --parallel --no-coverage --exclude-testsuite=Integration'
 alias pest-cov='php artisan test --compact --parallel --exclude-testsuite=Integration'
@@ -93,4 +94,10 @@ fix-streamcontroller() {
     [ "$sig" = "$HYPRLAND_INSTANCE_SIGNATURE" ] && echo "OK: flatpak helper has the live instance signature" \
         || echo "FAIL: flatpak helper signature is stale -- hyprctl from flatpaks will fail"
 }
+{{ end }}
+
+
+{{ if eq .chezmoi.hostname "solamnia" }}
+# ── Solamnia: Portal ─────────────────────────────────────────────
+alias portal-artisan='docker compose --project-directory /opt/stacks/solamnia-portal exec app php artisan'
 {{ end }}
