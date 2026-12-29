@@ -26,25 +26,14 @@ export XDEBUG_MODE=coverage
 export JIRA_AUTH_TYPE=basic
 {{- end }}
 
-# Node / tool version managers
-{{ if or (eq .profile "work") (eq .profile "stream") -}}
-# Work laptop / stream PC: mise only (covers Node + PHP); nvm dropped
-export PATH="$HOME/.local/share/mise/shims:$PATH"
-command -v mise >/dev/null && eval "$(mise activate zsh)"
-{{- else if eq .profile "personal" -}}
-# Personal workstation: nvm + mise (unchanged for now)
+{{ if eq .profile "stream" -}}
+# Node for streaming tools and Claude's npx status line.
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
-export PATH="$HOME/.local/share/mise/shims:$PATH"
-command -v mise >/dev/null && eval "$(mise activate zsh)"
-{{- end }}
-{{/* server profile: no node/version managers */}}
-
-# Lerd shims (php/composer/artisan → exec `lerd …` in-container).
-# MUST be prepended AFTER the mise block so it wins over mise's host PHP — otherwise
-# bare `php artisan migrate` runs host PHP and can't resolve Podman names like `lerd-postgres`.
+[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+{{ else if .work -}}
+# Both development profiles use Lerd when installed, ahead of host tools.
 [ -d "$HOME/.local/share/lerd/bin" ] && export PATH="$HOME/.local/share/lerd/bin:$PATH"
+{{ end }}
 
 # fzf
 export FZF_BASE="/usr/share/fzf"

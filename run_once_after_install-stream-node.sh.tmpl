@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+{{ if eq .profile "stream" -}}
+# A standalone Node LTS for npx-based tools; never edit shell startup files here.
+set -e
+cd "$HOME"
+export NVM_DIR="$HOME/.nvm"
+if [ ! -s "$NVM_DIR/nvm.sh" ]; then
+    if [ -e "$NVM_DIR" ] || [ -L "$NVM_DIR" ]; then
+        echo "Incomplete nvm installation: $NVM_DIR" >&2
+        exit 1
+    fi
+    git clone --quiet --no-checkout --depth 1 --branch v0.42.0 https://github.com/nvm-sh/nvm.git "$NVM_DIR"
+    git -C "$NVM_DIR" checkout --quiet --detach 2c3c81460220c3164d991cfcd68f130dc85e25e2
+fi
+. "$NVM_DIR/nvm.sh" --no-use
+if [ "$(nvm version default)" = N/A ]; then
+    nvm install -b 24
+    nvm alias default 24
+fi
+nvm use --silent default
+node --version
+npx --version
+{{ end -}}

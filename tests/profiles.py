@@ -25,11 +25,24 @@ with tempfile.TemporaryDirectory() as tmp:
         def render(name):
             return run('execute-template', '--file', str(src / name))
         managed = set(run('managed').splitlines())
+        for name in managed:
+            assert name not in ('install-mise-tools.sh', 'install-php-apt.sh'), name
+            assert not name.startswith(('.config/mise/', '.config/php/')), name
+        assert ('install-stream-node.sh' in managed) == (profile == 'stream')
+        assert 'mise' not in render('run_once_before_install-packages.sh.tmpl')
+        node_setup = render('run_once_after_install-stream-node.sh.tmpl')
+        assert ('nvm install' in node_setup) == (profile == 'stream')
+        assert 'mise' not in node_setup
+        zshrc = render('dot_zshrc.tmpl')
+        assert 'mise' not in zshrc and 'PHP_INI_SCAN_DIR' not in zshrc
+        assert ('NVM_DIR' in zshrc) == (profile == 'stream')
+        assert ('.local/share/lerd/bin' in zshrc) == (profile in ('personal', 'work'))
+        subprocess.run(['zsh', '-n'], input=zshrc, text=True, check=True)
         assert run('execute-template', '{{ .chezmoi.osRelease.id }}') == distro
         if profile == 'stream':
             for name in ['.bashrc', '.profile', '.gitconfig-work', '.config/php', '.config/hypr', '.config/waybar', '.config/atlassian', '.config/espanso/match/IEL.yml', '.local/bin/edit-clipboard-image', '.local/bin/hyprlock-logged', '.claude/skills/lerd', '.claude/commands/prs-to-review.md']:
                 assert name not in managed, name
-            for name in ['.zshrc', '.config/starship.toml', '.claude/settings.json', '.claude/commands/code-recheck.md', '.config/mise/config.toml']:
+            for name in ['.zshrc', '.config/starship.toml', '.claude/settings.json', '.claude/commands/code-recheck.md']:
                 assert name in managed, name
             assert 'intxlog' not in render('dot_gitconfig.tmpl')
         if profile == 'personal':
@@ -37,7 +50,6 @@ with tempfile.TemporaryDirectory() as tmp:
             assert '.gitconfig-work' in managed
             assert '.local/bin/edit-clipboard-image' in managed
         if profile == 'work':
-            assert '.config/php/conf.d/99-custom.ini' in managed
             assert '.config/hypr' not in managed
         if profile == 'server':
             assert '.profile' in managed and '.bashrc' in managed
@@ -54,9 +66,8 @@ with tempfile.TemporaryDirectory() as tmp:
         names = set(re.findall(r'^export (\w+)=', rendered, re.M))
         expected = {'stream': {'OPENROUTER_API_KEY'}, 'work': {'JIRA_API_TOKEN', 'COMPOSER_AUTH'}, 'personal': {'JIRA_API_TOKEN', 'COMPOSER_AUTH', 'YNAB_API_KEY', 'OPENROUTER_API_KEY'}, 'server': set()}[profile]
         assert names == expected, (profile, names)
-        for name in ['run_once_before_install-packages.sh.tmpl', 'run_onchange_after_install-php-apt.sh.tmpl', 'run_onchange_after_install-mise-tools.sh.tmpl']:
+        for name in ['run_once_before_install-packages.sh.tmpl', 'run_once_after_install-stream-node.sh.tmpl']:
             subprocess.run(['bash', '-n'], input=render(name), text=True, check=True)
-        assert ('php8.5-cli' in render('run_onchange_after_install-php-apt.sh.tmpl')) == (profile == 'work')
         print('PASS:', profile, 'target filtering, credential selection, rendered script syntax')
     # The existing permission policy must survive the Claude settings merge.
     current = {'permissions': {'defaultMode': 'default', 'allow': ['Read']}, 'theme': 'dark'}

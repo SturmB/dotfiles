@@ -17,11 +17,17 @@ chezmoi apply
 
 Choose `stream` for Aurora. `init` does not clone over an existing Git source directory, even an empty one. Inspect `chezmoi source-path` and its Git remote if initialization appears to do nothing; preserve existing work rather than deleting it.
 
+## Runtime ownership
+
+- `personal` and `work`: install Lerd separately for PHP, Composer and Node. Use Lerd's fnm backend (`lerd node:manager` to check). With no Lerd installation, Zsh leaves host tools alone. Before switching an existing work laptop, verify Lerd in a fresh Zsh and check `php`, `composer`, `node`, `npm` and `npx`. Keep existing runtimes until then.
+- `stream`: only this profile loads nvm. Its separate once-script installs nvm v0.42.0 and Node 24 if needed, preserving an existing usable default. For a selective migration, review and run the rendered `run_once_after_install-stream-node.sh.tmpl` with Bash before applying `.zshrc` with scripts excluded. Check `node --version` and `npx --version` in a fresh shell. Update within the major using `nvm install 24` and `nvm alias default 24`.
+- `server`: no runtime manager. No profile installs or activates mise, replaces a distro's mise files, or installs host PHP extensions. These changes do not uninstall old tools. Check absolute paths in other apps before retiring them.
+
 ## Profiles
 
 - `personal`: personal and work tooling, work credentials, YNAB and OpenRouter.
 - `work`: work tooling and credentials, no personal API credentials.
-- `stream`: shared zsh/CLI and Claude configuration, Node/mise, personal Git/SSH, OpenRouter only. Preserve existing `.profile` and `.bashrc`; exclude work identity/snippets/agent workflows, PHP configuration, and (by default) Hyprland and clipboard-image helpers.
+- `stream`: shared zsh/CLI and Claude configuration, Node via nvm, personal Git/SSH, OpenRouter only. Preserve existing `.profile` and `.bashrc`; exclude work identity/snippets/agent workflows, PHP configuration, and (by default) Hyprland and clipboard-image helpers.
 - `server`: no API credentials or managed work SSH key. Retains the existing server shell behavior; this is not an exhaustive minimal-server profile audit.
 
 `hyprland` and `clipboardImage` in local chezmoi `[data]` are explicit optional capabilities. Defaults preserve CachyOS personal workstation behavior and disable them elsewhere. Existing configs without those keys get the same defaults; no config regeneration is required just to obtain the exclusions.

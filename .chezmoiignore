@@ -15,15 +15,14 @@ tests
 .gitconfig-work
 .config/atlassian
 .config/espanso/match/IEL.yml
-.config/php
 .claude/skills/lerd
 .claude/commands/code-review.md
 .claude/commands/guideline-triage.md
 .claude/commands/prs-to-review.md
 .claude/commands/review-multi-prs.md
 {{ end }}
-{{ if not (and (eq .chezmoi.osRelease.id "ubuntu") (eq .profile "work")) }}
-install-php-apt.sh
+{{ if ne .profile "stream" }}
+install-stream-node.sh
 {{ end }}
 {{ $hyprland := and (eq .profile "personal") (eq .chezmoi.osRelease.id "cachyos") }}
 {{ if hasKey . "hyprland" }}{{ $hyprland = .hyprland }}{{ end }}
