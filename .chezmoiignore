@@ -22,15 +22,8 @@ tests
 .config/btop
 .tmux.conf
 .config/tmux
-# Optional editor and PHP configuration are not needed on Omarchy.
+# Preserve Omarchy’s editor configuration.
 .config/micro
-.config/php
-{{ end }}
-# Personal machines do not use mise; Omarchy's own mise setup is left alone.
-{{ $globalTools := and (ne .profile "personal") (ne .chezmoi.osRelease.id "omarchy") }}
-{{ if hasKey . "miseGlobalTools" }}{{ $globalTools = .miseGlobalTools }}{{ end }}
-{{ if not $globalTools }}
-.config/mise
 {{ end }}
 {{ if not .personal }}
 # Personal custom expansions belong only to personal/stream profiles.
@@ -38,13 +31,12 @@ tests
 {{ end }}
 {{ if not .work }}
 .config/.jira
-.config/php
 .claude/skills/lerd
 .claude/commands/code-review.md
 .claude/commands/prs-to-review.md
 {{ end }}
-{{ if not (and (eq .chezmoi.osRelease.id "ubuntu") (eq .profile "work")) }}
-install-php-apt.sh
+{{ if ne .profile "stream" }}
+install-stream-node.sh
 {{ end }}
 {{ $hyprland := and (eq .profile "personal") (eq .chezmoi.osRelease.id "cachyos") }}
 {{ if hasKey . "hyprland" }}{{ $hyprland = .hyprland }}{{ end }}

@@ -17,11 +17,17 @@ chezmoi apply
 
 Choose `stream` for Aurora. `init` does not clone over an existing Git source directory, even an empty one. Inspect `chezmoi source-path` and its Git remote if initialization appears to do nothing; preserve existing work rather than deleting it.
 
+## Runtime ownership
+
+- `personal` and `work`: install Lerd separately for PHP, Composer and Node. Use Lerd's fnm backend (`lerd node:manager` to check). With no Lerd installation, Zsh leaves host tools alone. Before switching an existing work laptop, verify Lerd in a fresh Zsh and check `php`, `composer`, `node`, `npm` and `npx`. Keep existing runtimes until then.
+- `stream`: only this profile loads nvm. Its separate once-script installs nvm v0.42.0 and Node 24 if needed, preserving an existing usable default. For a selective migration, review and run the rendered `run_once_after_install-stream-node.sh.tmpl` with Bash before applying `.zshrc` with scripts excluded. Check `node --version` and `npx --version` in a fresh shell. Update within the major using `nvm install 24` and `nvm alias default 24`.
+- `server`: no runtime manager. No profile installs or activates mise, replaces a distro's mise files, or installs host PHP extensions. These changes do not uninstall old tools. Check absolute paths in other apps before retiring them.
+
 ## Profiles
 
-- `personal`: personal and development tooling (nvm for Node, Lerd for PHP, no mise), OpenRouter, OpenAI, and Jira; no former-employer credentials.
+- `personal`: personal and development tooling, OpenRouter, OpenAI, and Jira; no former-employer credentials.
 - `work`: generic development tooling and the Jira API token; no personal API credentials.
-- `stream`: shared zsh/CLI and Claude configuration, Node/mise, personal Git/SSH, OpenRouter and OpenAI, but no Jira token. Preserve existing `.profile` and `.bashrc`; exclude work identity/snippets/agent workflows, PHP configuration, and (by default) Hyprland and clipboard-image helpers.
+- `stream`: shared zsh/CLI and Claude configuration, Node via nvm, personal Git/SSH, OpenRouter and OpenAI, but no Jira token. Preserve existing `.profile` and `.bashrc`; exclude work identity/snippets/agent workflows, PHP configuration, and (by default) Hyprland and clipboard-image helpers.
 - `server`: no API credentials or employer SSH key. Retains the existing server shell behavior; this is not an exhaustive minimal-server profile audit.
 
 `hyprland` and `clipboardImage` in local chezmoi `[data]` are explicit optional capabilities. Defaults preserve CachyOS personal workstation behavior and disable them elsewhere. Existing configs without those keys get the same defaults; no config regeneration is required just to obtain the exclusions.
@@ -48,13 +54,6 @@ Credential selection follows the profile rules above. Generic personal/developme
 tooling remains managed. These exclusions are not a blanket protection for every
 existing file: review the remaining diff, especially shared application settings.
 
-Global mise provisioning is disabled on Omarchy, including the after-install
-script, so existing Omarchy/project runtime setup is left alone. To deliberately
-replace the global mise config and provision its declared runtimes, set
-`miseGlobalTools = true` in the local chezmoi `[data]` after reviewing that config
-and its PHP/Node requirements. Older chezmoi configs without this key get the same
-safe default; explicit `false` keeps both config and runtime installation disabled.
-
 Use the preview-first bootstrap above, not `init --apply` on an existing host.
 For staged configuration reconciliation, review exact paths and use
 `chezmoi apply --exclude=scripts -- <approved-paths>`; package bootstrap is a
@@ -76,6 +75,6 @@ python3 "$(chezmoi source-path)/tests/profiles.py"
 python3 "$(chezmoi source-path)/tests/omarchy.py"
 ```
 
-Tests render all four profiles (including Omarchy) in temporary directories, substitute a non-secret fixture for encrypted values, check target membership/credential variable selection and shell syntax, and exercise the Claude settings merge. Omarchy tests also execute generated bootstrap and mise scripts with an isolated PATH of command stubs, checking package selection, native startup-file byte preservation, local plugin paths, repeat-run behavior, and runtime opt-in/opt-out. Runtime zsh fixtures source plugins from default and custom directories; a harmless isolated chezmoi fixture verifies persistent `run_once` rendered-content tracking. They do not access the network, install real packages, change shells, or apply the live configuration.
+Tests render all four profiles (including Omarchy) in temporary directories, substitute a non-secret fixture for encrypted values, check target membership/credential variable selection and shell syntax, and exercise the Claude settings merge. Omarchy tests also execute generated bootstrap scripts with an isolated PATH of command stubs, checking package selection, native startup-file byte preservation, local plugin paths, repeat-run behavior, and runtime isolation. Runtime zsh fixtures source plugins from default and custom directories; a harmless isolated chezmoi fixture verifies persistent `run_once` rendered-content tracking. They do not access the network, install real packages, change shells, or apply the live configuration.
 
 The bootstrap requires working network access and sudo for packages. RTK installation is mandatory for the Claude hook; Ubuntu package installation includes jq and gh. When scripts are excluded, newly added dependencies must be installed separately or through a reviewed, approved script-enabled apply.

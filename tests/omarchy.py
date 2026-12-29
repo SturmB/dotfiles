@@ -59,15 +59,8 @@ class OmarchyTests(unittest.TestCase):
                     self.assertNotIn(target, managed)
                 for target in ('.zshrc', '.config/zsh/common.zsh', '.config/starship.toml'):
                     self.assertIn(target, managed)
-                installer = self.render('run_onchange_after_install-mise-tools.sh.tmpl')
-                result = subprocess.run(['bash'], input=installer, text=True, capture_output=True, check=True)
-                self.assertIn('provisioning disabled', result.stdout)
-                self.assertNotIn('mise install node', installer)
                 names = set(re.findall(r'^export (\w+)=', self.render('private_dot_secrets.tmpl'), re.M))
                 self.assertEqual(names, set(EXPECTED_EXPORTS[profile]))
-        self.configure(miseGlobalTools=True)
-        self.assertIn('.config/mise/config.toml', self.run_chezmoi('managed').splitlines())
-        self.assertIn('mise install node', self.render('run_onchange_after_install-mise-tools.sh.tmpl'))
 
     def test_excludes_optional_application_config_but_keeps_espanso(self):
         excluded = ('.config/btop', '.tmux.conf', '.config/tmux', '.config/micro', '.config/php')
@@ -158,20 +151,12 @@ esac''')
                 self.assertEqual(result.stdout.splitlines(), ['omz', 'zsh-autosuggestions',
                     'zsh-history-substring-search', 'zsh-syntax-highlighting'])
 
-    def test_mise_opt_in_and_opt_out_execute_matching_policy(self):
-        env, log = self.stub_environment()
-        for enabled in (False, True):
-            with self.subTest(enabled=enabled):
-                self.configure(miseGlobalTools=enabled)
-                managed = set(self.run_chezmoi('managed').splitlines())
-                self.assertEqual('.config/mise/config.toml' in managed, enabled)
-                generated = self.tmp / 'install-mise-tools.sh'
-                generated.write_text(self.render('run_onchange_after_install-mise-tools.sh.tmpl'))
-                generated.chmod(0o755)
-                log.write_text('')
-                result = subprocess.run([str(generated)], env=env, text=True, capture_output=True, check=True)
-                self.assertEqual(log.read_text().splitlines(), ['mise install node', 'mise install'] if enabled else [])
-                self.assertEqual('provisioning disabled' in result.stdout, not enabled)
+    def test_legacy_override_cannot_replace_native_runtimes(self):
+        self.configure(miseGlobalTools=True)
+        targets = self.run_chezmoi('managed').splitlines()
+        self.assertNotIn('.config/mise/config.toml', targets)
+        self.assertNotIn('install-mise-tools.sh', targets)
+        self.assertNotIn('install-stream-node.sh', targets)
 
     def test_once_script_persistent_state_tracks_rendered_content(self):
         env, _ = self.stub_environment()
