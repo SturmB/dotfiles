@@ -28,6 +28,8 @@ with tempfile.TemporaryDirectory() as tmp:
         def render(name):
             return run('execute-template', '--file', str(src / name))
         managed = set(run('managed').splitlines())
+        mise_enabled = profile != 'personal' and distro != 'omarchy'
+        assert ('.config/mise/config.toml' in managed) == mise_enabled, (profile, distro)
         assert run('execute-template', '{{ .chezmoi.osRelease.id }}') == distro
         for target in ('.config/autostart/com.yubico.yubioath.desktop',
                        '.local/share/applications/com.yubico.yubioath.desktop'):
@@ -37,7 +39,6 @@ with tempfile.TemporaryDirectory() as tmp:
                 assert name not in managed, name
             for name in ['.zshrc', '.config/starship.toml', '.claude/settings.json', '.claude/commands/code-recheck.md']:
                 assert name in managed, name
-            assert ('.config/mise/config.toml' in managed) == (distro != 'omarchy')
             assert 'intxlog' not in render('dot_gitconfig.tmpl')
         if profile == 'personal':
             assert ('.config/hypr/hyprland.lua' in managed) == (distro == 'cachyos')
@@ -68,6 +69,7 @@ with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(['zsh', '-n'], input=zshrc, text=True, check=True)
         subprocess.run(['sh', '-n'], input=render('dot_profile.tmpl'), text=True, check=True)
         assert zshrc.count('autoload -Uz compinit && compinit') == 1
+        assert ('mise activate zsh' in zshrc) == (profile in ('work', 'stream'))
         assert zshrc.index('fpath=') < zshrc.index('autoload -Uz compinit')
         assert zshrc.index('autoload -Uz compinit') < zshrc.index('source "$HOME/.bun/_bun"')
         assert zshrc.index('export PATH="$BUN_INSTALL/bin:$PATH"') < zshrc.index('export PATH="$HOME/.local/share/lerd/bin:$PATH"')
@@ -78,12 +80,12 @@ with tempfile.TemporaryDirectory() as tmp:
         gitfile = tmp / 'rendered.gitconfig'
         gitfile.write_text(gitconfig)
         subprocess.run(['git', 'config', '--file', str(gitfile), '--list'], capture_output=True, check=True)
-        # Host defaults must not leak Titan's runtime opt-out to other machines.
+        # mise follows the profile and distro, never the hostname.
         for hostname in ['titan', 'another-host']:
             override = json.dumps({'chezmoi': {'hostname': hostname, 'osRelease': {'id': distro}}})
             text = run('--override-data', override, 'execute-template', '--file', str(src / 'dot_config/mise/config.toml.tmpl'))
             mise = tomllib.loads(text)
-            enabled = hostname != 'titan' and distro != 'omarchy'
+            enabled = mise_enabled
             assert bool(mise.get('tools')) == enabled
             assert ('PHP_INI_SCAN_DIR' in mise.get('env', {})) == (enabled and distro != 'ubuntu')
             assert '--with-imap' not in mise.get('env', {}).get('PHP_CONFIGURE_OPTIONS', '')
@@ -95,7 +97,7 @@ with tempfile.TemporaryDirectory() as tmp:
         for hostname in ['titan', 'another-host']:
             override = json.dumps({'chezmoi': {'hostname': hostname, 'osRelease': {'id': distro}}})
             script = run('--override-data', override, 'execute-template', '--file', str(src / 'run_onchange_after_install-mise-tools.sh.tmpl'))
-            enabled = hostname != 'titan' and distro != 'omarchy'
+            enabled = mise_enabled
             assert ('mise install node' in script) == enabled
             if not enabled:
                 result = subprocess.run(['bash'], input=script, text=True, capture_output=True, check=True)

@@ -19,7 +19,7 @@ Choose `stream` for Aurora. `init` does not clone over an existing Git source di
 
 ## Profiles
 
-- `personal`: personal and development tooling, OpenRouter, OpenAI, and Jira; no former-employer credentials.
+- `personal`: personal and development tooling (nvm for Node, Lerd for PHP, no mise), OpenRouter, OpenAI, and Jira; no former-employer credentials.
 - `work`: generic development tooling and the Jira API token; no personal API credentials.
 - `stream`: shared zsh/CLI and Claude configuration, Node/mise, personal Git/SSH, OpenRouter and OpenAI, but no Jira token. Preserve existing `.profile` and `.bashrc`; exclude work identity/snippets/agent workflows, PHP configuration, and (by default) Hyprland and clipboard-image helpers.
 - `server`: no API credentials or employer SSH key. Retains the existing server shell behavior; this is not an exhaustive minimal-server profile audit.

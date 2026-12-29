@@ -28,12 +28,11 @@ export XDEBUG_MODE=coverage
 export PATH="$HOME/.local/share/mise/shims:$PATH"
 command -v mise >/dev/null && eval "$(mise activate zsh)"
 {{- else if eq .profile "personal" -}}
-# Personal workstation: nvm + mise (unchanged for now)
+# Personal machines: nvm for Node, Lerd for PHP. No mise: its prompt hook rebuilds
+# PATH and pushes the Lerd shims behind /usr/bin, so `php` became host PHP.
 export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
-export PATH="$HOME/.local/share/mise/shims:$PATH"
-command -v mise >/dev/null && eval "$(mise activate zsh)"
 {{- end }}
 {{/* server profile: no node/version managers */}}
 
